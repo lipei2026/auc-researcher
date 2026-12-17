@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AUC-Researcher 实验记录</title><style>
+body{font:17px/1.6 system-ui,sans-serif;margin:4vw auto;padding:0 4%;max-width:1100px;color:#18364b}
+h1,h2{line-height:1.25}h2{margin:2em 0 .6em}h1,b,a{color:#006f64}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.95em}
+td,th{padding:.55em .75em;text-align:left;border-bottom:1px solid #adc9c8}
+th{background:#18364b;color:white;white-space:nowrap}tr:nth-child(even){background:#e9f5f2}
+summary{cursor:pointer;color:#006f64;font-size:1.1em;font-weight:600}
+details{margin:1.6em 0}@media print{body{font-size:11pt}tr,h2{break-inside:avoid}h2{break-after:avoid}}
+</style><main><b>AUC-Researcher　/　外部逐轮输入</b>
+<h1>两组内部全排错时，总体 AUC 可以有多高？</h1>
+<p>模拟数据，每组 10 个样本，两组均有正负样本，得分无并列。
+固定组内 AUC 为 0。放开阳性率后，最大总体 AUC 为 <b>81/100 ≈ 0.8100</b>。</p>
+<h2>三种约束下的最优排列</h2>
+<p>按得分从高到低读。A、B 为两组阳性，a、b 为两组阴性。并列最优时只列一种。</p>
+<div class="scroll"><table><thead><tr><th>限制</th><th>阳性数方案</th><th>A 阳性数</th><th>B 阳性数</th><th>总体 AUC</th><th>最优排列</th></tr></thead><tbody><tr><td>两组阳性率相同</td><td>9</td><td>9</td><td>9</td><td>1/4 ≈ 0.2500</td><td>bBBBBBBBBBaAAAAAAAAA</td></tr><tr><td>各组均有两类，阳性率不限</td><td>81</td><td>9</td><td>1</td><td>81/100 ≈ 0.8100</td><td>aAAAAAAAAAbbbbbbbbbB</td></tr><tr><td>阳性率在 [3/10, 7/10]</td><td>25</td><td>7</td><td>3</td><td>49/100 ≈ 0.4900</td><td>aaaAAAAAAAbbbbbbbBBB</td></tr></tbody></table></div>
+<h2>外层研究决策</h2><div class="scroll"><table><thead><tr><th>步</th><th>工具</th><th>实验目的</th><th>可复算的结果</th></tr></thead><tbody><tr><td>1</td><td>scan</td><td>先控制阳性率，确定仅组间得分差异能带来多高的总体 AUC。</td><td>两组阳性率相同，最大值 1/4</td></tr><tr><td>2</td><td>challenge</td><td>只保留两组等大这一条件，检验 1/4 这个上界是否仍然成立。</td><td>各组均有两类，阳性率不限，猜想上界 1/4。反例 n=3，阳性数 (2, 1)，AUC=4/9</td></tr><tr><td>3</td><td>scan</td><td>每组 3 人已能超过 1/4。回到每组 10 人，搜索所有阳性数组合与交错顺序。</td><td>各组均有两类，阳性率不限，最大值 81/100</td></tr><tr><td>4</td><td>locate</td><td>以阳性数 9 和 1 的最优排列为线索，寻找互补构造族中达到 0.80 的最小 m。</td><td>尝试 8 次，首次满足阈值的最小 m 为 9。</td></tr><tr><td>5</td><td>audit</td><td>检查 m=8 和 m=9 时，换成交错排列能否提高最大值。</td><td>动态规划复核通过。每组超过 10 个样本时跳过穷举。</td></tr><tr><td>6</td><td>scan</td><td>排除 90% 与 10% 这样的极端比例，将每组阳性率限制在 30% 到 70%。</td><td>阳性率在 [3/10, 7/10]，最大值 49/100</td></tr><tr><td>7</td><td>challenge</td><td>检验 0.49 能否作为限制阳性率后的上界，逐一检查每组 2 至 20 个样本的情形。</td><td>阳性率在 [3/10, 7/10]，猜想上界 49/100。在 n=2 至 20 的可行组合中未被推翻。</td></tr><tr><td>8</td><td>finish</td><td>汇总反例、临界点和 490 组受限组合的检验，保留上界的一般证明作为独立推导。</td><td>完成证据核对。</td></tr></tbody></table></div>
+<h2>内层参数搜索</h2><p>两组各有 m+1 个样本，阳性数为 m 和 1。A 组在前，每组阴性先出现。
+目标为总体 AUC ≥ 4/5，最小 m = 9。</p>
+<div class="scroll"><table><thead><tr><th>轮次</th><th>m</th><th>总体 AUC</th><th>组内 AUC</th><th>下界</th><th>上界</th><th>下一步</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>1/4 ≈ 0.2500</td><td>0</td><td>1</td><td>未知</td><td>扩大范围</td></tr><tr><td>2</td><td>2</td><td>4/9 ≈ 0.4444</td><td>0</td><td>2</td><td>未知</td><td>扩大范围</td></tr><tr><td>3</td><td>4</td><td>16/25 ≈ 0.6400</td><td>0</td><td>4</td><td>未知</td><td>扩大范围</td></tr><tr><td>4</td><td>8</td><td>64/81 ≈ 0.7901</td><td>0</td><td>8</td><td>未知</td><td>扩大范围</td></tr><tr><td>5</td><td>16</td><td>256/289 ≈ 0.8858</td><td>0</td><td>8</td><td>16</td><td>二分搜索</td></tr><tr><td>6</td><td>12</td><td>144/169 ≈ 0.8521</td><td>0</td><td>8</td><td>12</td><td>二分搜索</td></tr><tr><td>7</td><td>10</td><td>100/121 ≈ 0.8264</td><td>0</td><td>8</td><td>10</td><td>二分搜索</td></tr><tr><td>8</td><td>9</td><td>81/100 ≈ 0.8100</td><td>0</td><td>8</td><td>9</td><td>停止搜索</td></tr></tbody></table></div>
+<h2>临界点复核</h2><div class="scroll"><table><thead><tr><th>m</th><th>动态规划最大值</th><th>穷举排列数</th><th>穷举最大值</th></tr></thead><tbody><tr><td>8</td><td>64/81 ≈ 0.7901</td><td>48620</td><td>64/81</td></tr><tr><td>9</td><td>81/100 ≈ 0.8100</td><td>184756</td><td>81/100</td></tr></tbody></table></div>
+<p>穷举只核对指定阳性数的两组交错排列。有限搜索不能代替一般证明。
+<a href="trace.json">查看完整 JSON 记录</a></p></main></html>

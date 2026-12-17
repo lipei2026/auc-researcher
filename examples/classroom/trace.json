@@ -1,0 +1,333 @@
+{
+  "schema": 1,
+  "planner": "bridge",
+  "config": {
+    "target": "4/5",
+    "n": 10,
+    "band": "3/10"
+  },
+  "events": [
+    {
+      "step": 1,
+      "action": {
+        "tool": "scan",
+        "args": {
+          "mode": "equal"
+        },
+        "purpose": "先控制阳性率，确定仅组间得分差异能带来多高的总体 AUC。"
+      },
+      "result": {
+        "mode": "equal",
+        "n": 10,
+        "splits": 9,
+        "best": {
+          "n": 10,
+          "a": 9,
+          "b": 9,
+          "order": "bBBBBBBBBBaAAAAAAAAA",
+          "global": "1/4",
+          "within": "0",
+          "between": "1/2",
+          "pairs": 36,
+          "wins": 9,
+          "within_pairs": 18,
+          "within_wins": 0,
+          "between_pairs": 18,
+          "between_wins": 9
+        }
+      }
+    },
+    {
+      "step": 2,
+      "action": {
+        "tool": "challenge",
+        "args": {
+          "mode": "free",
+          "upper": "1/4",
+          "max_n": 10
+        },
+        "purpose": "只保留两组等大这一条件，检验 1/4 这个上界是否仍然成立。"
+      },
+      "result": {
+        "verdict": "refuted",
+        "through_n": 3,
+        "splits": 5,
+        "skipped_n": [],
+        "witness": {
+          "n": 3,
+          "a": 2,
+          "b": 1,
+          "order": "aAAbbB",
+          "global": "4/9",
+          "within": "0",
+          "between": "4/5",
+          "pairs": 9,
+          "wins": 4,
+          "within_pairs": 4,
+          "within_wins": 0,
+          "between_pairs": 5,
+          "between_wins": 4
+        }
+      }
+    },
+    {
+      "step": 3,
+      "action": {
+        "tool": "scan",
+        "args": {
+          "mode": "free"
+        },
+        "purpose": "每组 3 人已能超过 1/4。回到每组 10 人，搜索所有阳性数组合与交错顺序。"
+      },
+      "result": {
+        "mode": "free",
+        "n": 10,
+        "splits": 81,
+        "best": {
+          "n": 10,
+          "a": 9,
+          "b": 1,
+          "order": "aAAAAAAAAAbbbbbbbbbB",
+          "global": "81/100",
+          "within": "0",
+          "between": "81/82",
+          "pairs": 100,
+          "wins": 81,
+          "within_pairs": 18,
+          "within_wins": 0,
+          "between_pairs": 82,
+          "between_wins": 81
+        }
+      }
+    },
+    {
+      "step": 4,
+      "action": {
+        "tool": "locate",
+        "args": {},
+        "purpose": "以阳性数 9 和 1 的最优排列为线索，寻找互补构造族中达到 0.80 的最小 m。"
+      },
+      "result": {
+        "minimum_m": 9,
+        "trace": [
+          {
+            "m": 1,
+            "global_auc": "1/4",
+            "within_auc": "0",
+            "low": 1,
+            "high": null,
+            "next_action": "expand"
+          },
+          {
+            "m": 2,
+            "global_auc": "4/9",
+            "within_auc": "0",
+            "low": 2,
+            "high": null,
+            "next_action": "expand"
+          },
+          {
+            "m": 4,
+            "global_auc": "16/25",
+            "within_auc": "0",
+            "low": 4,
+            "high": null,
+            "next_action": "expand"
+          },
+          {
+            "m": 8,
+            "global_auc": "64/81",
+            "within_auc": "0",
+            "low": 8,
+            "high": null,
+            "next_action": "expand"
+          },
+          {
+            "m": 16,
+            "global_auc": "256/289",
+            "within_auc": "0",
+            "low": 8,
+            "high": 16,
+            "next_action": "bisect"
+          },
+          {
+            "m": 12,
+            "global_auc": "144/169",
+            "within_auc": "0",
+            "low": 8,
+            "high": 12,
+            "next_action": "bisect"
+          },
+          {
+            "m": 10,
+            "global_auc": "100/121",
+            "within_auc": "0",
+            "low": 8,
+            "high": 10,
+            "next_action": "bisect"
+          },
+          {
+            "m": 9,
+            "global_auc": "81/100",
+            "within_auc": "0",
+            "low": 8,
+            "high": 9,
+            "next_action": "stop"
+          }
+        ],
+        "order": "aAAAAAAAAAbbbbbbbbbB"
+      }
+    },
+    {
+      "step": 5,
+      "action": {
+        "tool": "audit",
+        "args": {},
+        "purpose": "检查 m=8 和 m=9 时，换成交错排列能否提高最大值。"
+      },
+      "result": {
+        "8": {
+          "dp": "64/81",
+          "enumeration": {
+            "rankings": 48620,
+            "maximum": "64/81"
+          }
+        },
+        "9": {
+          "dp": "81/100",
+          "enumeration": {
+            "rankings": 184756,
+            "maximum": "81/100"
+          }
+        }
+      }
+    },
+    {
+      "step": 6,
+      "action": {
+        "tool": "scan",
+        "args": {
+          "mode": "band"
+        },
+        "purpose": "排除 90% 与 10% 这样的极端比例，将每组阳性率限制在 30% 到 70%。"
+      },
+      "result": {
+        "mode": "band",
+        "n": 10,
+        "splits": 25,
+        "best": {
+          "n": 10,
+          "a": 7,
+          "b": 3,
+          "order": "aaaAAAAAAAbbbbbbbBBB",
+          "global": "49/100",
+          "within": "0",
+          "between": "49/58",
+          "pairs": 100,
+          "wins": 49,
+          "within_pairs": 42,
+          "within_wins": 0,
+          "between_pairs": 58,
+          "between_wins": 49
+        }
+      }
+    },
+    {
+      "step": 7,
+      "action": {
+        "tool": "challenge",
+        "args": {
+          "mode": "band",
+          "upper": "49/100",
+          "max_n": 20
+        },
+        "purpose": "检验 0.49 能否作为限制阳性率后的上界，逐一检查每组 2 至 20 个样本的情形。"
+      },
+      "result": {
+        "verdict": "not_refuted_on_grid",
+        "through_n": 20,
+        "splits": 490,
+        "skipped_n": [],
+        "witness": {
+          "n": 10,
+          "a": 7,
+          "b": 3,
+          "order": "aaaAAAAAAAbbbbbbbBBB",
+          "global": "49/100",
+          "within": "0",
+          "between": "49/58",
+          "pairs": 100,
+          "wins": 49,
+          "within_pairs": 42,
+          "within_wins": 0,
+          "between_pairs": 58,
+          "between_wins": 49
+        }
+      }
+    },
+    {
+      "step": 8,
+      "action": {
+        "tool": "finish",
+        "args": {},
+        "purpose": "汇总反例、临界点和 490 组受限组合的检验，保留上界的一般证明作为独立推导。"
+      },
+      "result": {
+        "maxima_at_n": {
+          "equal": "1/4",
+          "free": "81/100",
+          "band": "49/100"
+        },
+        "minimum_m": 9,
+        "probes": 8,
+        "enumerated": 233376,
+        "checks": [
+          {
+            "args": {
+              "mode": "free",
+              "upper": "1/4",
+              "max_n": 10
+            },
+            "verdict": "refuted"
+          },
+          {
+            "args": {
+              "mode": "band",
+              "upper": "49/100",
+              "max_n": 20
+            },
+            "verdict": "not_refuted_on_grid"
+          }
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "maxima_at_n": {
+      "equal": "1/4",
+      "free": "81/100",
+      "band": "49/100"
+    },
+    "minimum_m": 9,
+    "probes": 8,
+    "enumerated": 233376,
+    "checks": [
+      {
+        "args": {
+          "mode": "free",
+          "upper": "1/4",
+          "max_n": 10
+        },
+        "verdict": "refuted"
+      },
+      {
+        "args": {
+          "mode": "band",
+          "upper": "49/100",
+          "max_n": 20
+        },
+        "verdict": "not_refuted_on_grid"
+      }
+    ]
+  }
+}
